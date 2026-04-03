@@ -8,24 +8,24 @@ def insert_from_csv(filename):
         for row in reader:
             try:
                 cur.execute(
-                    "INSERT INTO phonebook (username, first_name, phone) VALUES (%s, %s, %s)",
-                    (row['username'], row['first_name'], row['phone'])
+                    "INSERT INTO phonebook (first_name, last_name, phone) VALUES (%s, %s, %s)",
+                    (row['first_name'], row['last_name'], row['phone'])
                 )
                 conn.commit()
-                print(f"Added: {row['username']}")
+                print(f"Added: {row['first_name']}")
             except Exception as e:
                 conn.rollback()
-                print(f"Skipped {row['username']}: {e}")
+                print(f"Skipped {row['first_name']}: {e}")
 
 
 def insert_from_console():
-    username   = input("Username   : ")
-    first_name = input("First name : ")
+    first_name   = input("First name   : ")
+    last_name = input("Last name : ")
     phone      = input("Phone      : ")
     try:
         cur.execute(
-            "INSERT INTO phonebook (username, first_name, phone) VALUES (%s, %s, %s)",
-            (username, first_name, phone)
+            "INSERT INTO phonebook (first_name, last_name, phone) VALUES (%s, %s, %s)",
+            (first_name, last_name, phone)
         )
         conn.commit()
         print("Contact added.")
@@ -35,15 +35,18 @@ def insert_from_console():
 
 
 def update_contact():
-    username = input("Username to update: ")
-    print("1) First name  2) Phone")
+    username = input("Contact to update: ")
+    print("1) First name 2) Last name 3) Phone")
     choice = input("What to change? ")
     if choice == "1":
         new_value = input("New first name: ")
-        cur.execute("UPDATE phonebook SET first_name = %s WHERE username = %s", (new_value, username))
+        cur.execute("UPDATE phonebook SET first_name = %s WHERE first_name = %s", (new_value, username))
     elif choice == "2":
+        new_value = input("New last name: ")
+        cur.execute("UPDATE phonebook SET last_name = %s WHERE first_name = %s", (new_value, username))
+    elif choice == "3":
         new_value = input("New phone: ")
-        cur.execute("UPDATE phonebook SET phone = %s WHERE username = %s", (new_value, username))
+        cur.execute("UPDATE phonebook SET phone = %s WHERE first_name = %s", (new_value, username))
     else:
         print("Invalid choice.")
         return
@@ -55,7 +58,7 @@ def query_contacts():
     print("1) All  2) By name  3) By phone prefix")
     choice = input("Filter: ")
     if choice == "1":
-        cur.execute("SELECT * FROM phonebook ORDER BY username")
+        cur.execute("SELECT * FROM phonebook ORDER BY id")
     elif choice == "2":
         name = input("First name: ")
         cur.execute("SELECT * FROM phonebook WHERE first_name ILIKE %s", (f"%{name}%",))
@@ -67,7 +70,7 @@ def query_contacts():
         return
     rows = cur.fetchall()
     if rows:
-        print(f"\n{'ID':<5} {'Username':<20} {'First Name':<15} {'Phone'}")
+        print(f"\n{'ID':<5} {'First Name':<20} {'Last Name':<15} {'Phone'}")
         print("-" * 55)
         for row in rows:
             print(f"{row[0]:<5} {row[1]:<20} {row[2]:<15} {row[3]}")
@@ -76,11 +79,11 @@ def query_contacts():
 
 
 def delete_contact():
-    print("1) By username  2) By phone")
+    print("1) By first name  2) By phone")
     choice = input("Delete by: ")
     if choice == "1":
-        value = input("Username: ")
-        cur.execute("DELETE FROM phonebook WHERE username = %s", (value,))
+        value = input("First name: ")
+        cur.execute("DELETE FROM phonebook WHERE first_name = %s", (value,))
     elif choice == "2":
         value = input("Phone: ")
         cur.execute("DELETE FROM phonebook WHERE phone = %s", (value,))
